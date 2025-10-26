@@ -8,5 +8,8 @@ dependencies = [
     "hyperliquid-python-sdk>=0.20.0",
     "mcp>=1.19.0",
     "openai>=2.6.1",
+    "pandas>=2.3.3",
+    "pandas-ta>=0.4.71b0",
     "python-dotenv>=1.2.1",
+    "pyyaml>=6.0.3",
 ]
