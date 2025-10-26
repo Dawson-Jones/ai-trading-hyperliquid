@@ -2,8 +2,11 @@
 
 import json
 import time
+import logging
 from typing import Dict, Any, Optional
 from openai import OpenAI
+
+logger = logging.getLogger(__name__)
 
 
 class AIEngine:
@@ -107,10 +110,10 @@ You must respond with ONLY a valid JSON object in this exact format:
                         decision["model"] = response.model
                         return decision
                     else:
-                        print(f"Invalid decision format on attempt {attempt + 1}")
+                        logger.warning(f"Invalid decision format on attempt {attempt + 1}")
 
             except Exception as e:
-                print(f"Error getting AI decision (attempt {attempt + 1}): {e}")
+                logger.error(f"Error getting AI decision (attempt {attempt + 1}): {e}")
                 if attempt < self.retry_attempts - 1:
                     time.sleep(2 ** attempt)  # Exponential backoff
 
@@ -163,33 +166,33 @@ You must respond with ONLY a valid JSON object in this exact format:
         # Required fields
         required = ["action", "reasoning"]
         if not all(k in decision for k in required):
-            print(f"Missing required fields: {required}")
+            logger.warning(f"Missing required fields: {required}")
             return False
 
         # Valid actions
         valid_actions = ["buy", "sell", "close", "hold", "adjust"]
         if decision["action"] not in valid_actions:
-            print(f"Invalid action: {decision['action']}")
+            logger.warning(f"Invalid action: {decision['action']}")
             return False
 
         # If action is not hold, need more fields
         if decision["action"] in ["buy", "sell"]:
             required_trade = ["symbol", "leverage"]
             if not all(k in decision for k in required_trade):
-                print(f"Missing trade fields for {decision['action']}: {required_trade}")
+                logger.warning(f"Missing trade fields for {decision['action']}: {required_trade}")
                 return False
 
             # Validate leverage
             leverage = decision.get("leverage", 0)
             if not (10 <= leverage <= 20):
-                print(f"Invalid leverage: {leverage} (must be 10-20)")
+                logger.warning(f"Invalid leverage: {leverage} (must be 10-20)")
                 return False
 
         # Validate confidence if present
         if "confidence" in decision:
             confidence = decision["confidence"]
             if not (0 <= confidence <= 1):
-                print(f"Invalid confidence: {confidence}")
+                logger.warning(f"Invalid confidence: {confidence}")
                 return False
 
         return True

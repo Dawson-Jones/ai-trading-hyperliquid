@@ -2,9 +2,12 @@
 
 import os
 import yaml
+import logging
 from pathlib import Path
 from typing import Any, Dict
 from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
 
 
 class Config:
@@ -106,7 +109,7 @@ class Config:
         if risk["max_leverage"] < risk["min_leverage"]:
             raise ValueError("max_leverage must be >= min_leverage")
 
-        print("✓ Configuration validated successfully")
+        logger.info("Configuration validated successfully")
         return True
 
 

@@ -1,11 +1,14 @@
 """Data collector for market and account data"""
 
 import time
+import logging
 from typing import Dict, List, Any, Optional
 from datetime import datetime
 from hyperliquid.info import Info
 from hyperliquid.utils import constants
-from indicators import calculate_all_indicators
+from .indicators import calculate_all_indicators
+
+logger = logging.getLogger(__name__)
 
 
 class DataCollector:
@@ -97,7 +100,7 @@ class DataCollector:
                     funding_rate = float(funding_history[-1].get("fundingRate", 0))
 
             except Exception as e:
-                print(f"Warning: Failed to fetch OI/funding for {symbol}: {e}")
+                logger.warning(f"Failed to fetch OI/funding for {symbol}: {e}")
 
             return {
                 "symbol": symbol,
@@ -120,7 +123,7 @@ class DataCollector:
             }
 
         except Exception as e:
-            print(f"Error collecting data for {symbol}: {e}")
+            logger.error(f"Error collecting data for {symbol}: {e}")
             return None
 
     def get_multiple_symbols(
@@ -142,7 +145,7 @@ class DataCollector:
         result = {}
 
         for symbol in symbols:
-            print(f"Fetching data for {symbol}...")
+            logger.debug(f"Fetching data for {symbol}...")
 
             # Short timeframe data
             short_data = self.get_market_data(symbol, short_interval)
@@ -201,7 +204,7 @@ class DataCollector:
             }
 
         except Exception as e:
-            print(f"Error getting account state: {e}")
+            logger.error(f"Error getting account state: {e}")
             return None
 
     @staticmethod

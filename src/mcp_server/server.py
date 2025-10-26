@@ -2,6 +2,7 @@
 
 import json
 import asyncio
+import logging
 from typing import Dict, Any, Optional
 from datetime import datetime
 from hyperliquid.exchange import Exchange
@@ -9,6 +10,8 @@ from hyperliquid.utils import constants
 from mcp.server import Server
 from mcp.types import Tool, TextContent
 from eth_account import Account
+
+logger = logging.getLogger(__name__)
 
 
 class MCPTradingServer:
@@ -42,9 +45,9 @@ class MCPTradingServer:
 
                 # Verify address matches
                 if self.wallet.address.lower() != wallet_address.lower():
-                    print(f"⚠️  Warning: Wallet address mismatch!")
-                    print(f"   Expected: {wallet_address}")
-                    print(f"   Got: {self.wallet.address}")
+                    logger.warning(f"Wallet address mismatch!")
+                    logger.warning(f"  Expected: {wallet_address}")
+                    logger.warning(f"  Got: {self.wallet.address}")
 
                 # Initialize Exchange with wallet
                 self.exchange = Exchange(
@@ -52,16 +55,14 @@ class MCPTradingServer:
                     base_url=base_url,
                     vault_address=None,
                 )
-                print(f"✓ Exchange initialized ({'testnet' if testnet else 'mainnet'})")
-                print(f"  Wallet: {self.wallet.address}")
+                logger.info(f"Exchange initialized ({'testnet' if testnet else 'mainnet'})")
+                logger.info(f"  Wallet: {self.wallet.address}")
             else:
-                print("⚠️  No private key provided, exchange not initialized")
+                logger.warning("No private key provided, exchange not initialized")
                 self.exchange = None
                 self.wallet = None
         except Exception as e:
-            print(f"❌ Could not initialize exchange: {e}")
-            import traceback
-            traceback.print_exc()
+            logger.error(f"Could not initialize exchange: {e}", exc_info=True)
             self.exchange = None
             self.wallet = None
 
@@ -199,7 +200,7 @@ class MCPTradingServer:
                 order_type = {"limit": {"tif": "Gtc"}}  # Good til Cancel for limit orders
 
             # Place order using Hyperliquid SDK
-            print(f"📊 Placing order: {side.upper()} {size} {symbol} @ {limit_px:.2f}")
+            logger.info(f"Placing order: {side.upper()} {size} {symbol} @ {limit_px:.2f}")
 
             result = self.exchange.order(
                 name=symbol,
@@ -210,7 +211,7 @@ class MCPTradingServer:
                 reduce_only=reduce_only,
             )
 
-            print(f"✅ Order result: {result}")
+            logger.info(f"Order result: {result}")
 
             return {
                 "success": True,
@@ -225,9 +226,7 @@ class MCPTradingServer:
             }
 
         except Exception as e:
-            print(f"❌ Order failed: {e}")
-            import traceback
-            traceback.print_exc()
+            logger.error(f"Order failed: {e}", exc_info=True)
             return {"error": str(e), "success": False}
 
     async def _close_position(self, symbol: str) -> Dict[str, Any]:
@@ -266,7 +265,7 @@ class MCPTradingServer:
             )
 
             result["action"] = "close_position"
-            print(f"🔒 Position closed: {symbol}")
+            logger.info(f"Position closed: {symbol}")
             return result
 
         except Exception as e:
