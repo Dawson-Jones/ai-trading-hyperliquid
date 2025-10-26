@@ -5,11 +5,7 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime
 from hyperliquid.info import Info
 from hyperliquid.utils import constants
-
-try:
-    from .indicators import calculate_all_indicators
-except ImportError:
-    from indicators import calculate_all_indicators
+from indicators import calculate_all_indicators
 
 
 class DataCollector:
