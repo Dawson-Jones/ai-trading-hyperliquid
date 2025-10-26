@@ -74,6 +74,7 @@ class TradingSystem:
         # MCP Server for trade execution
         self.mcp_server = MCPTradingServer(
             wallet_address=self.config.hyperliquid_api_key or "test_wallet",
+            secret_key=self.config.hyperliquid_secret,
             testnet=self.config.hyperliquid_testnet,
         )
         self.executor = DirectTradingExecutor(self.mcp_server)

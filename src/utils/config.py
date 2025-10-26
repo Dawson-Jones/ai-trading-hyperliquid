@@ -94,10 +94,8 @@ class Config:
             raise ValueError("QWEN_API_KEY not set")
 
         # Hyperliquid keys are optional (for view-only mode)
-        if not self.hyperliquid_api_key:
-            print("⚠️  Warning: HYPERLIQUID_API_KEY not set (running in view-only mode)")
-        if not self.hyperliquid_secret:
-            print("⚠️  Warning: HYPERLIQUID_SECRET not set (cannot execute real trades)")
+        if not (self.hyperliquid_api_key and self.hyperliquid_secret):
+            raise ValueError("HYPERLIQUID_API_KEY and HYPERLIQUID_SECRET not set")
 
         # Check symbols
         if not self.symbols or len(self.symbols) == 0:

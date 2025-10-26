@@ -5,8 +5,9 @@ requires-python = ">=3.12"
 [[package]]
 name = "ai-trading"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
+    { name = "eth-account" },
     { name = "hyperliquid-python-sdk" },
     { name = "mcp", extra = ["cli"] },
     { name = "openai" },
@@ -18,6 +19,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "eth-account", specifier = ">=0.13.7" },
     { name = "hyperliquid-python-sdk", specifier = ">=0.20.0" },
     { name = "mcp", extras = ["cli"], specifier = ">=1.19.0" },
     { name = "openai", specifier = ">=2.6.1" },

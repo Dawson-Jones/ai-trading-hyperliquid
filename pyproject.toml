@@ -1,10 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "ai-trading"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI Crypto Trading System powered by Qwen3-Max + Hyperliquid"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "eth-account>=0.13.7",
     "hyperliquid-python-sdk>=0.20.0",
     "mcp[cli]>=1.19.0",
     "openai>=2.6.1",
@@ -13,3 +18,9 @@ dependencies = [
     "python-dotenv>=1.2.1",
     "pyyaml>=6.0.3",
 ]
+
+[project.scripts]
+ai-trading = "src.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]

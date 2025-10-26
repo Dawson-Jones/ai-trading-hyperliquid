@@ -8,6 +8,7 @@ from hyperliquid.exchange import Exchange
 from hyperliquid.utils import constants
 from mcp.server import Server
 from mcp.types import Tool, TextContent
+from eth_account import Account
 
 
 class MCPTradingServer:
@@ -23,27 +24,46 @@ class MCPTradingServer:
 
         Args:
             wallet_address: Wallet address for trading
-            secret_key: Optional secret key for signing
+            secret_key: Private key for signing transactions
             testnet: Use testnet or mainnet
         """
         self.wallet_address = wallet_address
+        self.secret_key = secret_key
         self.testnet = testnet
 
         # Initialize Hyperliquid Exchange
         base_url = constants.TESTNET_API_URL if testnet else constants.MAINNET_API_URL
 
-        # Note: The hyperliquid SDK needs proper authentication setup
-        # This is a simplified version
+        # Create wallet from private key
         try:
-            self.exchange = Exchange(
-                wallet_address=wallet_address,
-                base_url=base_url,
-                vault_address=None,
-            )
-            print(f"✓ Exchange initialized ({'testnet' if testnet else 'mainnet'})")
+            if secret_key:
+                # Create LocalAccount from private key
+                self.wallet = Account.from_key(secret_key)
+
+                # Verify address matches
+                if self.wallet.address.lower() != wallet_address.lower():
+                    print(f"⚠️  Warning: Wallet address mismatch!")
+                    print(f"   Expected: {wallet_address}")
+                    print(f"   Got: {self.wallet.address}")
+
+                # Initialize Exchange with wallet
+                self.exchange = Exchange(
+                    wallet=self.wallet,
+                    base_url=base_url,
+                    vault_address=None,
+                )
+                print(f"✓ Exchange initialized ({'testnet' if testnet else 'mainnet'})")
+                print(f"  Wallet: {self.wallet.address}")
+            else:
+                print("⚠️  No private key provided, exchange not initialized")
+                self.exchange = None
+                self.wallet = None
         except Exception as e:
-            print(f"Warning: Could not initialize exchange: {e}")
+            print(f"❌ Could not initialize exchange: {e}")
+            import traceback
+            traceback.print_exc()
             self.exchange = None
+            self.wallet = None
 
         # Initialize MCP server
         self.server = Server("hyperliquid-trading")
@@ -147,26 +167,67 @@ class MCPTradingServer:
         try:
             is_buy = (side == "buy")
 
-            # Prepare order
-            order_type = {"limit": {"tif": "Gtc"}} if price else {"market": {}}
+            # Determine order type and price
+            if price is None:
+                # Market order: use current mid price with slippage
+                from hyperliquid.info import Info
+                info = Info(base_url=constants.TESTNET_API_URL if self.testnet else constants.MAINNET_API_URL, skip_ws=True)
+                mids = info.all_mids()
+                current_price = float(mids.get(symbol, 0))
 
-            # Place order (simplified - actual SDK usage may vary)
-            # In production, you'd use the proper Exchange methods
-            result = {
+                if current_price == 0:
+                    return {"error": f"Could not get price for {symbol}", "success": False}
+
+                # Add slippage for market order (0.5% for better fill probability)
+                slippage = 0.005
+                raw_price = current_price * (1 + slippage) if is_buy else current_price * (1 - slippage)
+
+                # Round price to appropriate precision based on price level
+                # Hyperliquid requires specific price precision (sig figs)
+                if raw_price < 10:
+                    limit_px = round(raw_price, 4)  # 4 decimal places for < $10
+                elif raw_price < 100:
+                    limit_px = round(raw_price, 3)  # 3 decimal places for < $100
+                elif raw_price < 1000:
+                    limit_px = round(raw_price, 2)  # 2 decimal places for < $1000
+                else:
+                    limit_px = round(raw_price, 1)  # 1 decimal place for >= $1000
+
+                order_type = {"limit": {"tif": "Ioc"}}  # Immediate or Cancel for market-like behavior
+            else:
+                limit_px = price
+                order_type = {"limit": {"tif": "Gtc"}}  # Good til Cancel for limit orders
+
+            # Place order using Hyperliquid SDK
+            print(f"📊 Placing order: {side.upper()} {size} {symbol} @ {limit_px:.2f}")
+
+            result = self.exchange.order(
+                name=symbol,
+                is_buy=is_buy,
+                sz=size,
+                limit_px=limit_px,
+                order_type=order_type,
+                reduce_only=reduce_only,
+            )
+
+            print(f"✅ Order result: {result}")
+
+            return {
                 "success": True,
                 "symbol": symbol,
                 "side": side,
                 "size": size,
-                "price": price,
-                "order_type": "limit" if price else "market",
+                "price": limit_px,
+                "order_type": "market" if price is None else "limit",
                 "timestamp": datetime.now().isoformat(),
-                "message": "Order placement simulated (not actually sent to exchange in this version)",
+                "result": result,
+                "order_id": result.get("response", {}).get("data", {}).get("statuses", [{}])[0].get("resting", {}).get("oid") if result else None,
             }
 
-            print(f"📊 Order placed: {side.upper()} {size} {symbol} @ {price or 'MARKET'}")
-            return result
-
         except Exception as e:
+            print(f"❌ Order failed: {e}")
+            import traceback
+            traceback.print_exc()
             return {"error": str(e), "success": False}
 
     async def _close_position(self, symbol: str) -> Dict[str, Any]:
