@@ -15,8 +15,15 @@ def calculate_ema(prices: List[float], period: int = 20) -> List[float]:
     Returns:
         List of EMA values
     """
+    if len(prices) < period:
+        return [0.0] * len(prices)
+
     df = pd.DataFrame({"price": prices})
     ema = ta.ema(df["price"], length=period)
+
+    if ema is None:
+        return [0.0] * len(prices)
+
     return ema.fillna(0).tolist()
 
 
@@ -55,8 +62,15 @@ def calculate_rsi(prices: List[float], period: int = 14) -> List[float]:
     Returns:
         List of RSI values (0-100)
     """
+    if len(prices) < period + 1:
+        return [50.0] * len(prices)
+
     df = pd.DataFrame({"price": prices})
     rsi = ta.rsi(df["price"], length=period)
+
+    if rsi is None:
+        return [50.0] * len(prices)
+
     return rsi.fillna(50).tolist()
 
 
