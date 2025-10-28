@@ -180,6 +180,9 @@ class DataCollector:
         try:
             user_state = self.info.user_state(wallet_address)
 
+            # Get current market prices
+            mids = self.info.all_mids()
+
             # Extract key information
             margin_summary = user_state.get("marginSummary", {})
             positions = user_state.get("assetPositions", [])
@@ -196,6 +199,7 @@ class DataCollector:
                         "symbol": pos["position"]["coin"],
                         "size": float(pos["position"]["szi"]),
                         "entry_price": float(pos["position"]["entryPx"]),
+                        "mark_price": float(mids.get(pos["position"]["coin"], 0)),
                         "position_value": float(pos["position"]["positionValue"]),
                         "unrealized_pnl": float(pos["position"]["unrealizedPnl"]),
                         "return_on_equity": float(pos["position"].get("returnOnEquity", 0)),

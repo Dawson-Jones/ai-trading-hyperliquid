@@ -12,8 +12,8 @@
 cp .env.example .env
 # 编辑 .env 文件，填写：
 # - QWEN_API_KEY（必需）
-# - HYPERLIQUID_API_KEY（可选，仅查看模式不需要）
-# - HYPERLIQUID_SECRET_KEY（必选, 实际交易需要）
+# - HYPERLIQUID_ACCOUNT_ADDRESS（必需，主账户地址）
+# - HYPERLIQUID_SECRET_KEY（必需，API wallet 私钥）
 ```
 
 ### 2. 安装依赖
@@ -45,8 +45,8 @@ uv run python src/main.py
 │   │   ├── engine.py        # Qwen API 调用和决策解析
 │   │   └── prompt_generator.py  # Prompt 生成器
 │   │
-│   ├── mcp_server/          # MCP 交易执行层
-│   │   └── server.py        # MCP Server 和交易执行
+│   ├── trade_executor/      # 交易执行层
+│   │   └── executor.py      # 订单执行器
 │   │
 │   ├── database/            # 数据持久化
 │   │   └── models.py        # SQLite 数据库模型

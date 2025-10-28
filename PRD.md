@@ -44,7 +44,7 @@
 ┌─────────────────────────────────────────────────────────────┐
 │              AI 决策引擎 (AI Decision Engine)                │
 │  - 调用 Qwen3-Max API                                        │
-│  - 解析 AI 响应 (buy/sell/hold/adjust)                       │
+│  - 解析 AI 响应 (buy/sell/hold)                       │
 │  - 验证决策合法性                                             │
 └──────────────────┬──────────────────────────────────────────┘
                    │
@@ -127,7 +127,6 @@
   - `sell`: 开空仓
   - `close`: 平仓
   - `hold`: 保持当前状态
-  - `adjust`: 调整止损/止盈
 
 - **决策参数** (AI 需返回):
   ```json
@@ -200,7 +199,7 @@ CREATE TABLE ai_decisions (
     timestamp DATETIME NOT NULL,
     invocation_count INTEGER,
     model_response TEXT,          -- AI 完整响应
-    parsed_action TEXT,            -- buy/sell/hold/close/adjust
+    parsed_action TEXT,            -- buy/sell/hold/close
     target_symbol TEXT,
     reasoning TEXT,                -- AI 推理原因
     confidence REAL,
@@ -214,7 +213,7 @@ CREATE TABLE trades (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     decision_id INTEGER,
     symbol TEXT NOT NULL,
-    action TEXT NOT NULL,          -- buy/sell/close/adjust
+    action TEXT NOT NULL,          -- buy/sell/close
     quantity REAL,
     price REAL,
     leverage INTEGER,

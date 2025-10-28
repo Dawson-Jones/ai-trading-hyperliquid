@@ -18,7 +18,7 @@ from database.models import (
 from data_collector.collector import DataCollector
 from ai_engine.prompt_generator import PromptGenerator
 from ai_engine.engine import AIEngine
-from mcp_server.server import MCPTradingServer, DirectTradingExecutor
+from trade_executor import TradeExecutor
 
 
 class TradingSystem:
@@ -71,13 +71,12 @@ class TradingSystem:
             **filtered_ai_config,
         )
 
-        # MCP Server for trade execution
-        self.mcp_server = MCPTradingServer(
+        # Trade Executor
+        self.executor = TradeExecutor(
             account_address=self.config.hyperliquid_account_address,
             secret_key=self.config.hyperliquid_secret_key,
             testnet=self.config.hyperliquid_testnet,
         )
-        self.executor = DirectTradingExecutor(self.mcp_server)
 
         # State
         self.running = False
@@ -126,6 +125,7 @@ class TradingSystem:
                 account_state=account_state,
             )
             self.logger.info(f"✓ Prompt generated ({len(prompt)} chars)")
+            self.logger.info(prompt)
 
             # Step 4: Get AI decision
             self.logger.info("🧠 Step 3: Getting AI decision...")
@@ -231,7 +231,6 @@ class TradingSystem:
         """Main trading loop"""
         self.running = True
         interval_seconds = self.config.trading_interval_minutes * 60
-
         self.logger.info(f"\n🚀 Starting trading loop (interval: {self.config.trading_interval_minutes}min)")
 
         while self.running:

@@ -17,16 +17,14 @@ class AIEngine:
 **IMPORTANT GUIDELINES:**
 1. Analyze all technical indicators carefully (EMA, MACD, RSI, volume, ATR)
 2. Consider both short-term (3m) and long-term (4h) trends
-3. Pay attention to overbought/oversold conditions (RSI > 70 or RSI < 30)
+3. Pay attention to overbought/oversold conditions (RSI)
 4. Consider trend confirmation (MACD and EMA alignment)
-5. Respect risk management rules (max 5% risk per trade)
-6. Always provide stop loss and take profit levels
-7. Be conservative - when in doubt, choose "hold"
+5. risk management
 
 **RESPONSE FORMAT:**
 You must respond with ONLY a valid JSON object in this exact format:
 {
-  "action": "buy|sell|close|hold|adjust",
+  "action": "buy|sell|close|hold",
   "symbol": "BTC|ETH|SOL|BNB|XRP|DOGE",
   "quantity": 0.5,
   "leverage": 15,
@@ -41,7 +39,6 @@ You must respond with ONLY a valid JSON object in this exact format:
 - "sell": Open a short position
 - "close": Close an existing position
 - "hold": Do nothing, wait for better opportunities
-- "adjust": Adjust stop loss or take profit on existing position
 
 **CONSTRAINTS:**
 - leverage: between 10 and 20
@@ -170,7 +167,7 @@ You must respond with ONLY a valid JSON object in this exact format:
             return False
 
         # Valid actions
-        valid_actions = ["buy", "sell", "close", "hold", "adjust"]
+        valid_actions = ["buy", "sell", "close", "hold"]
         if decision["action"] not in valid_actions:
             logger.warning(f"Invalid action: {decision['action']}")
             return False

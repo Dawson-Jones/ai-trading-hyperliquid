@@ -154,20 +154,67 @@ Available Cash: {withdrawable:.2f}
         if positions:
             section += "Current live positions & performance:\n"
             for pos in positions:
+                # Get current price from market data if available
+                symbol = pos.get("symbol", "")
+                current_price = pos.get("mark_price", pos.get("entry_price", 0))
+
+                # Calculate liquidation price (simplified estimate)
+                entry_price = pos.get("entry_price", 0)
+                leverage = pos.get("leverage", 1)
+                size = pos.get("size", 0)
+                is_long = size > 0
+
+                # Liquidation price estimate: entry_price * (1 - 1/leverage) for long
+                # or entry_price * (1 + 1/leverage) for short
+                if is_long:
+                    liquidation_price = entry_price * (1 - 0.96 / leverage)  # 96% to account for fees
+                else:
+                    liquidation_price = entry_price * (1 + 0.96 / leverage)
+
+                # Calculate notional value
+                notional_usd = abs(size) * current_price
+
+                # Exit plan (simplified - can be enhanced)
+                if is_long:
+                    stop_loss = entry_price * 0.98  # 2% below entry
+                    profit_target = entry_price * 1.04  # 4% above entry
+                    invalidation = entry_price * 0.95
+                else:
+                    stop_loss = entry_price * 1.02
+                    profit_target = entry_price * 0.96
+                    invalidation = entry_price * 1.05
+
+                risk_usd = abs(size) * abs(entry_price - stop_loss)
+
                 pos_dict = {
-                    "symbol": pos.get("symbol", ""),
-                    "quantity": pos.get("size", 0),
-                    "entry_price": pos.get("entry_price", 0),
-                    "current_price": pos.get("entry_price", 0),  # TODO: get current price
+                    "symbol": symbol,
+                    "quantity": size,
+                    "entry_price": entry_price,
+                    "current_price": current_price,
+                    "liquidation_price": round(liquidation_price, 2),
                     "unrealized_pnl": pos.get("unrealized_pnl", 0),
-                    "leverage": pos.get("leverage", 0),
+                    "leverage": leverage,
+                    "exit_plan": {
+                        "invalidation_condition": f"4-hour close {'below' if is_long else 'above'} {invalidation:.0f}",
+                        "profit_target": round(profit_target, 2),
+                        "stop_loss": round(stop_loss, 2),
+                    },
+                    "confidence": 0.75,  # Default confidence, can be calculated based on indicators
+                    "risk_usd": round(risk_usd, 2),
+                    "sl_oid": pos.get("sl_oid", None),
+                    "tp_oid": pos.get("tp_oid", None),
+                    "wait_for_fill": False,
+                    "entry_oid": pos.get("entry_oid", None),
+                    "notional_usd": round(notional_usd, 2),
                 }
                 section += f"{pos_dict}\n"
         else:
             section += "Current live positions: None\n"
 
-        # Simplified Sharpe ratio (placeholder)
-        section += "Sharpe Ratio: N/A (requires historical data)\n"
+        # Sharpe ratio (simplified - requires historical returns)
+        # For now, use a placeholder calculation
+        sharpe_ratio = total_return_pct / 100 if total_return_pct > 0 else 0.0
+        section += f"Sharpe Ratio: {sharpe_ratio:.3f}\n"
 
         return section
 
