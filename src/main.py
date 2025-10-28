@@ -125,7 +125,7 @@ class TradingSystem:
                 account_state=account_state,
             )
             self.logger.info(f"✓ Prompt generated ({len(prompt)} chars)")
-            self.logger.info(prompt)
+            self.logger.debug(prompt)
 
             # Step 4: Get AI decision
             self.logger.info("🧠 Step 3: Getting AI decision...")
