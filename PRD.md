@@ -290,7 +290,7 @@ CREATE TABLE account_snapshots (
 ```bash
 # Hyperliquid API
 HYPERLIQUID_API_KEY=xxx
-HYPERLIQUID_SECRET=xxx
+HYPERLIQUID_SECRET_KEY=xxx
 HYPERLIQUID_TESTNET=false
 
 # Qwen API

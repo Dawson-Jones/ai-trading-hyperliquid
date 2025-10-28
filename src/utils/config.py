@@ -28,8 +28,8 @@ class Config:
             self._config = yaml.safe_load(f)
 
         # Environment variables (sensitive data)
-        self.hyperliquid_api_key = os.getenv("HYPERLIQUID_API_KEY")
-        self.hyperliquid_secret = os.getenv("HYPERLIQUID_SECRET")
+        self.hyperliquid_account_address = os.getenv("HYPERLIQUID_ACCOUNT_ADDRESS")
+        self.hyperliquid_secret_key = os.getenv("HYPERLIQUID_SECRET_KEY")
         self.hyperliquid_testnet = os.getenv("HYPERLIQUID_TESTNET", "true").lower() == "true"
 
         self.qwen_api_key = os.getenv("QWEN_API_KEY")
@@ -96,9 +96,9 @@ class Config:
         if not self.qwen_api_key:
             raise ValueError("QWEN_API_KEY not set")
 
-        # Hyperliquid keys are optional (for view-only mode)
-        if not (self.hyperliquid_api_key and self.hyperliquid_secret):
-            raise ValueError("HYPERLIQUID_API_KEY and HYPERLIQUID_SECRET not set")
+        # Hyperliquid keys are required
+        if not (self.hyperliquid_account_address and self.hyperliquid_secret_key):
+            raise ValueError("HYPERLIQUID_ACCOUNT_ADDRESS and HYPERLIQUID_SECRET_KEY not set")
 
         # Check symbols
         if not self.symbols or len(self.symbols) == 0:

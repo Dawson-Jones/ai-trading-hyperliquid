@@ -79,14 +79,18 @@ class DataCollector:
             funding_rate = None
 
             try:
-                # Open interest
-                meta = self.info.meta()
-                oi_data = self.info.open_interest()
-                for oi in oi_data:
-                    if oi["coin"] == symbol:
+                # Get metadata and asset contexts (includes open interest)
+                meta_and_ctx = self.info.meta_and_asset_ctxs()
+                universe = meta_and_ctx[0]['universe']
+                asset_contexts = meta_and_ctx[1]
+
+                # Find the asset by symbol
+                for idx, asset in enumerate(universe):
+                    if asset['name'] == symbol:
+                        ctx = asset_contexts[idx]
                         open_interest_data = {
-                            "current": float(oi["oi"]),
-                            "average": float(oi["oi"])  # Simplified
+                            "current": float(ctx['openInterest']),
+                            "average": float(ctx['openInterest'])  # Simplified
                         }
                         break
 

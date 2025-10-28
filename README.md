@@ -13,7 +13,7 @@ cp .env.example .env
 # 编辑 .env 文件，填写：
 # - QWEN_API_KEY（必需）
 # - HYPERLIQUID_API_KEY（可选，仅查看模式不需要）
-# - HYPERLIQUID_SECRET（可选，实际交易需要）
+# - HYPERLIQUID_SECRET_KEY（必选, 实际交易需要）
 ```
 
 ### 2. 安装依赖
@@ -84,7 +84,7 @@ QWEN_API_KEY=sk-xxx
 
 # Hyperliquid API（可选）
 HYPERLIQUID_API_KEY=your_wallet_address
-HYPERLIQUID_SECRET=your_secret_key
+HYPERLIQUIDeSECRET_KEY=your_secret_key
 HYPERLIQUID_TESTNET=true  # 使用测试网
 ```
 

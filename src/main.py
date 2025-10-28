@@ -73,8 +73,8 @@ class TradingSystem:
 
         # MCP Server for trade execution
         self.mcp_server = MCPTradingServer(
-            wallet_address=self.config.hyperliquid_api_key or "test_wallet",
-            secret_key=self.config.hyperliquid_secret,
+            account_address=self.config.hyperliquid_account_address,
+            secret_key=self.config.hyperliquid_secret_key,
             testnet=self.config.hyperliquid_testnet,
         )
         self.executor = DirectTradingExecutor(self.mcp_server)
@@ -107,12 +107,12 @@ class TradingSystem:
 
             self.logger.info(f"✓ Collected data for {len(market_data)} symbols")
 
-            # Step 2: Get account state (optional if no API key)
+            # Step 2: Get account state
             account_state = None
-            if self.config.hyperliquid_api_key:
+            if self.config.hyperliquid_account_address:
                 try:
                     account_state = self.data_collector.get_account_state(
-                        self.config.hyperliquid_api_key
+                        self.config.hyperliquid_account_address
                     )
                     if account_state:
                         self.logger.info(f"✓ Account value: ${account_state['account_value']:.2f}")
@@ -156,9 +156,25 @@ class TradingSystem:
             # Step 6: Execute trade (if not hold)
             if decision["action"] != "hold":
                 self.logger.info(f"💼 Step 4: Executing trade...")
+                self.logger.info(f"  Action: {decision['action'].upper()} {decision.get('quantity', '')} {decision.get('symbol', '')} at {decision.get('price', 'market price')}")
 
                 # Execute decision
                 result = await self.executor.execute_decision(decision)
+
+                # Determine trade status based on result
+                if result.get("success"):
+                    trade_status = "filled"
+                    self.logger.info(f"✓ Trade executed successfully")
+                    self.logger.info(f"  Order ID: {result.get('order_id', 'N/A')}")
+                    self.logger.info(f"  Executed at: {result.get('price', 'N/A')}")
+                else:
+                    trade_status = "failed"
+                    error_msg = result.get("error", "Unknown error")
+                    self.logger.error(f"✗ Trade failed: {error_msg}")
+
+                    # Log full error details for debugging
+                    if "result" in result:
+                        self.logger.error(f"  Full response: {result['result']}")
 
                 # Save trade to database
                 trade_id = save_trade(
@@ -167,19 +183,15 @@ class TradingSystem:
                     symbol=decision.get("symbol", ""),
                     action=decision["action"],
                     quantity=decision.get("quantity"),
-                    price=decision.get("price"),
+                    price=result.get("price") if result.get("success") else decision.get("price"),
                     leverage=decision.get("leverage"),
                     stop_loss=decision.get("stop_loss"),
                     take_profit=decision.get("take_profit"),
-                    status="simulated" if not result.get("success") else "filled",
+                    status=trade_status,
                     error_message=result.get("error"),
                     executed_at=datetime.now(),
                 )
-
-                if result.get("success"):
-                    self.logger.info(f"✓ Trade executed successfully (ID: {trade_id})")
-                else:
-                    self.logger.error(f"✗ Trade failed: {result.get('error')}")
+                self.logger.info(f"Trade saved to database (ID: {trade_id})")
             else:
                 self.logger.info("⏸  No trade action (HOLD)")
 
