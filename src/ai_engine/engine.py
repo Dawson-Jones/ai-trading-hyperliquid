@@ -25,7 +25,7 @@ class AIEngine:
 You must respond with ONLY a valid JSON object in this exact format:
 {
   "action": "buy|sell|close|hold",
-  "symbol": "BTC|ETH|SOL|BNB|XRP|DOGE",
+  "symbol": "BTC|ETH|SOL|BNB|HYPE|DOGE",
   "quantity": 0.5,
   "leverage": 15,
   "stop_loss": 110000.0,
@@ -41,7 +41,7 @@ You must respond with ONLY a valid JSON object in this exact format:
 - "hold": Do nothing, wait for better opportunities
 
 **CONSTRAINTS:**
-- leverage: between 10 and 20
+- leverage max: BTC=40, ETH=25, SOL=20, BNB=10, HYPE=10, DOGE=10
 - confidence: between 0 and 1
 - Always provide reasoning
 - Only suggest one action at a time

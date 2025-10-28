@@ -34,7 +34,7 @@ same as above
 ### ALL BNB DATA
 same as above
 
-### ALL XRP DATA
+### ALL HYPE DATA
 same as above
 
 ### ALL DOGE DATA

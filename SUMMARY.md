@@ -158,7 +158,7 @@ sqlite3 data/trading.db "SELECT symbol, price, rsi7, macd FROM market_snapshots 
 
 2. **数据质量**:
    - Open Interest 和 Funding Rate API 不可用
-   - XRP 在 testnet 上不可用
+   - HYPE 在 testnet 上不可用
 
 3. **风险控制**:
    - 止损/止盈订单管理未完整实现

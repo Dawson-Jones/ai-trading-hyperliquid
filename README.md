@@ -69,7 +69,7 @@ uv run python src/main.py
 
 ### config.yaml
 
-- `symbols`: 交易币种列表（BTC, ETH, SOL, BNB, XRP, DOGE）
+- `symbols`: 交易币种列表（BTC, ETH, SOL, BNB, HYPE, DOGE）
 - `interval_minutes`: 执行间隔（默认 3 分钟）
 - `risk_management`: 风险控制参数
   - `max_leverage`: 最大杠杆（10-20x）

@@ -80,7 +80,7 @@
 ### 3.1 数据采集模块
 
 #### 3.1.1 市场数据
-- **交易对**: BTC, ETH, SOL, BNB, XRP, DOGE
+- **交易对**: BTC, ETH, SOL, BNB, HYPE, DOGE
 - **数据类型**:
   - 实时价格 (mid price)
   - 开放利息 (Open Interest)
@@ -317,7 +317,7 @@ symbols:
   - ETH
   - SOL
   - BNB
-  - XRP
+  - HYPE
   - DOGE
 
 risk_management:
