@@ -68,6 +68,14 @@ CREATE TABLE IF NOT EXISTS account_snapshots (
 );
 """
 
+SCHEMA_SYSTEM_STATE = """
+CREATE TABLE IF NOT EXISTS system_state (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
 # Index definitions for performance
 INDEXES = [
     "CREATE INDEX IF NOT EXISTS idx_ai_decisions_timestamp ON ai_decisions(timestamp);",
@@ -95,6 +103,7 @@ def init_database(db_path: str = "./data/trading.db") -> None:
     cursor.execute(SCHEMA_TRADES)
     cursor.execute(SCHEMA_MARKET_SNAPSHOTS)
     cursor.execute(SCHEMA_ACCOUNT_SNAPSHOTS)
+    cursor.execute(SCHEMA_SYSTEM_STATE)
 
     # Create indexes
     for index_sql in INDEXES:
@@ -258,5 +267,40 @@ def update_trade_status(
         WHERE id = ?
         """,
         (status, order_id, error_message, trade_id),
+    )
+    conn.commit()
+
+
+def get_system_state(conn: sqlite3.Connection, key: str) -> Optional[str]:
+    """Get system state value by key
+    
+    Args:
+        conn: Database connection
+        key: State key (e.g., 'initial_account_value')
+        
+    Returns:
+        Value string or None if not found
+    """
+    cursor = conn.cursor()
+    cursor.execute("SELECT value FROM system_state WHERE key = ?", (key,))
+    row = cursor.fetchone()
+    return row[0] if row else None
+
+
+def set_system_state(conn: sqlite3.Connection, key: str, value: str) -> None:
+    """Set or update system state value
+    
+    Args:
+        conn: Database connection
+        key: State key
+        value: State value (will be converted to string)
+    """
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        INSERT OR REPLACE INTO system_state (key, value, updated_at)
+        VALUES (?, ?, CURRENT_TIMESTAMP)
+        """,
+        (key, str(value)),
     )
     conn.commit()

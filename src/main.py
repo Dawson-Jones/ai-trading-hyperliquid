@@ -14,6 +14,8 @@ from database.models import (
     save_trade,
     save_market_snapshot,
     save_account_snapshot,
+    get_system_state,
+    set_system_state,
 )
 from data_collector.collector import DataCollector
 from ai_engine.prompt_generator import PromptGenerator
@@ -50,6 +52,7 @@ class TradingSystem:
 
         # Initialize database
         init_database(self.config.database_path)
+        self.db_conn = get_db_connection(self.config.database_path)
 
         # Initialize components
         self.data_collector = DataCollector(
@@ -81,6 +84,18 @@ class TradingSystem:
         # State
         self.running = False
         self.iteration = 0
+
+        # Initialize initial account value if not set
+        initial_value = get_system_state(self.db_conn, "initial_account_value")
+        if not initial_value:
+            # Get current account value
+            account_state = self.data_collector.get_account_state(self.config.hyperliquid_account_address)
+            if account_state:
+                initial_val = account_state["account_value"]
+                set_system_state(self.db_conn, "initial_account_value", str(initial_val))
+                self.logger.info(f"✓ Initial account value recorded: ${initial_val:.2f}")
+        else:
+            self.logger.info(f"✓ Using existing initial account value: ${float(initial_value):.2f}")
 
         self.logger.info("✓ All components initialized")
 
@@ -120,9 +135,15 @@ class TradingSystem:
 
             # Step 3: Generate prompt for AI
             self.logger.info("🤖 Step 2: Generating AI prompt...")
+
+            # Get initial account value for return calculation
+            initial_value_str = get_system_state(self.db_conn, "initial_account_value")
+            initial_value = float(initial_value_str) if initial_value_str else None
+
             prompt = self.prompt_generator.generate_trading_prompt(
                 market_data=market_data,
                 account_state=account_state,
+                initial_account_value=initial_value,
             )
             self.logger.info(f"✓ Prompt generated ({len(prompt)} chars)")
             self.logger.debug(prompt)

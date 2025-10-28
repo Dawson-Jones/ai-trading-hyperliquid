@@ -20,12 +20,14 @@ class PromptGenerator:
         self,
         market_data: Dict[str, Any],
         account_state: Optional[Dict[str, Any]] = None,
+        initial_account_value: Optional[float] = None,
     ) -> str:
         """Generate full trading prompt from market and account data
 
         Args:
             market_data: Dict containing market data for all symbols
             account_state: Optional account state data
+            initial_account_value: Initial account value for calculating returns
 
         Returns:
             Formatted prompt string
@@ -50,7 +52,7 @@ class PromptGenerator:
 
         # Account information
         if account_state:
-            prompt_parts.append(self._generate_account_section(account_state))
+            prompt_parts.append(self._generate_account_section(account_state, initial_account_value))
 
         return "\n".join(prompt_parts)
 
@@ -132,16 +134,17 @@ RSI indicators (14‑Period): {rsi14_4h}
 
         return section
 
-    def _generate_account_section(self, account_state: Dict[str, Any]) -> str:
+    def _generate_account_section(self, account_state: Dict[str, Any], initial_account_value: Optional[float] = None) -> str:
         """Generate account information section"""
         account_value = account_state.get("account_value", 0)
         withdrawable = account_state.get("withdrawable", 0)
         positions = account_state.get("positions", [])
 
-        # Calculate simple metrics
-        total_unrealized_pnl = sum(p.get("unrealized_pnl", 0) for p in positions)
-        initial_value = account_value - total_unrealized_pnl
-        total_return_pct = (total_unrealized_pnl / initial_value * 100) if initial_value > 0 else 0
+        # Calculate total return: (current - initial) / initial * 100
+        if not initial_account_value or initial_account_value <= 0:
+            raise ValueError("initial_account_value is required and must be positive")
+
+        total_return_pct = ((account_value - initial_account_value) / initial_account_value) * 100
 
         section = f"""
 
