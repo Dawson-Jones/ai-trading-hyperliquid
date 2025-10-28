@@ -19,7 +19,7 @@ class AIEngine:
 2. Consider both short-term (3m) and long-term (4h) trends
 3. Pay attention to overbought/oversold conditions (RSI)
 4. Consider trend confirmation (MACD and EMA alignment)
-5. risk management
+5. risk management, when uncertain, use a layered approach: enter or exit gradually in multiple batches. balance risk and opportunity, not to maximize exposure.
 
 **RESPONSE FORMAT:**
 You must respond with ONLY a valid JSON object in this exact format:
